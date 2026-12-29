@@ -110,20 +110,25 @@ function loadState(){
 let S=loadState();
 let ui={view:'home',q:'',dir:'all',status:'all',newDir:'in',editing:null,period:'today'};
 
-/* ===== Mon Courrier 1.2 : synchronisation Supabase ===== */
+/* ===== Mon Courrier 1.3 : synchronisation Supabase ou serveur PC ===== */
 const CKEY='mon_courrier_cloud_v1';
 const SUPABASE_URL='https://ljvtaklcfgzobhjfjdbs.supabase.co';
 const SUPABASE_KEY='sb_publishable_tve0pwe8nYcrdh02xT2F_g_IOYzb8rj';
-function blankCloud(){return {code:'',pin:'',cursor:0,last:0,status:''};}
+function blankCloud(){return {code:'',pin:'',cursor:0,last:0,status:'',backend:'supabase',server:''};}
 function loadCloud(){try{const o=JSON.parse(localStorage.getItem(CKEY));return Object.assign(blankCloud(),o||{});}catch(e){return blankCloud();}}
 let C=loadCloud();
 let MC_SYNCING=false, MC_TIMER=null;
 function saveCloud(){try{localStorage.setItem(CKEY,JSON.stringify(C));}catch(e){}}
 function mcIsOnline(){return navigator.onLine!==false;}
 async function mcRpc(fn,body){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const pc=(C.backend==='pc');
+  const base=(C.server||'').replace(/\/+$/, '');
+  if(pc&&!/^https?:\/\//i.test(base))throw new Error('ADRESSE_SERVEUR_INVALIDE');
+  const url=pc?base+'/rpc/'+fn:SUPABASE_URL+'/rest/v1/rpc/'+fn;
+  const opt=pc?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)};
+  let r;try{r=await fetch(url,opt);}catch(e){throw new Error('SERVEUR_INJOIGNABLE');}
   let j=null;try{j=await r.json();}catch(e){}
-  if(!r.ok)throw new Error((j&&j.message)||('Erreur serveur '+r.status));
+  if(!r.ok)throw new Error((j&&(j.error||j.message))||('Erreur serveur '+r.status));
   return j||{ok:false,error:'Réponse vide'};
 }
 function mcCloudStatus(){
@@ -132,12 +137,16 @@ function mcCloudStatus(){
   if(MC_SYNCING)return '<span class="pill">Synchronisation...</span>';
   return '<span class="pill good">Registre : '+esc(C.code)+'</span>'+(C.last?' <span class="muted">Dernière synchro : '+esc(fmtTime(C.last))+'</span>':' <span class="muted">Pas encore synchronisé</span>')+' <span class="muted">'+S.items.length+' courrier(s)</span>';
 }
+function mcToggleBackend(){const m=document.getElementById('cloudBackend');const box=document.getElementById('mcPcBox');if(m&&box)box.style.display=(m.value==='pc'?'block':'none');}
 function cloudSettingsCard(){
-  let h='<div class="card" style="margin-top:12px"><div class="settings-block"><h3>☁ Synchronisation Supabase</h3><p class="hint">Pour partager le même registre entre plusieurs téléphones, entrez le même code et le même code d\'accès sur chaque appareil.</p>';
+  const pc=(C.backend==='pc');
+  let h='<div class="card" style="margin-top:12px"><div class="settings-block"><h3>☁ Synchronisation des appareils</h3><p class="hint">Choisissez Supabase en ligne ou votre propre serveur SQL installé sur un PC Windows. Entrez le même code de registre et le même code d\'accès sur chaque téléphone.</p>';
   h+='<div id="mcCloudStatus" style="margin:9px 0 12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center">'+mcCloudStatus()+'</div>';
-  h+='<div class="grid2"><div class="field"><label>Code du registre</label><input id="cloudCode" value="'+esc(C.code||'')+'" placeholder="Ex. secretariat-01" autocapitalize="none" autocomplete="off"></div><div class="field"><label>Code d\'accès</label><input id="cloudPin" type="password" value="'+esc(C.pin||'')+'" placeholder="4 car. minimum" autocomplete="new-password"></div></div>';
+  h+='<div class="field"><label>Mode de synchronisation</label><select id="cloudBackend" onchange="mcToggleBackend()"><option value="supabase"'+(pc?'':' selected')+'>Supabase en ligne</option><option value="pc"'+(pc?' selected':'')+'>Serveur SQL sur mon PC</option></select></div>';
+  h+='<div id="mcPcBox" style="display:'+(pc?'block':'none')+';margin-top:10px"><div class="field"><label>Adresse du serveur PC</label><input id="cloudServer" value="'+esc(C.server||'')+'" placeholder="http://192.168.1.25:8080" autocapitalize="none" autocomplete="off"></div><div class="hint">Même Wi-Fi : recopiez l\'adresse 192.168… affichée par la fenêtre du serveur. À distance : utilisez l\'adresse Tailscale du PC (100.x.x.x). Le PC doit rester allumé et connecté.</div></div>';
+  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label>Code du registre</label><input id="cloudCode" value="'+esc(C.code||'')+'" placeholder="Ex. secretariat-01" autocapitalize="none" autocomplete="off"></div><div class="field"><label>Code d\'accès</label><input id="cloudPin" type="password" value="'+esc(C.pin||'')+'" placeholder="4 car. minimum" autocomplete="new-password"></div></div>';
   h+='<div class="actions" style="margin-top:12px"><button class="btn" onclick="cloudConnect()">Créer / ouvrir le registre</button><button class="btn secondary" onclick="syncCloud(true)">Synchroniser maintenant</button>'+(C.code?'<button class="btn ghost" onclick="cloudForget()">Quitter</button><button class="btn ghost" onclick="cloudChangePin()">🔑 Changer le code d\'accès</button>':'')+'</div>';
-  h+='<div class="hint">Si le registre n\'existe pas encore, il est créé automatiquement. Le code d\'accès est chiffré côté serveur. Sans réseau, tout continue de fonctionner sur le téléphone.</div></div></div>';
+  h+='<div class="hint">Si le registre n\'existe pas encore, il est créé automatiquement. Sans réseau ou si le PC est éteint, tout continue de fonctionner sur le téléphone et se synchronise au retour.</div></div></div>';
   return h;
 }
 function cloudSoon(){if(!C.code)return;clearTimeout(MC_TIMER);MC_TIMER=setTimeout(function(){syncCloud(false);},1800);}
@@ -163,18 +172,24 @@ async function cloudChangePinSubmit(){
 async function cloudConnect(){
   const code=(document.getElementById('cloudCode').value||'').trim().toLowerCase();
   const pin=(document.getElementById('cloudPin').value||'');
+  const backendEl=document.getElementById('cloudBackend');
+  const serverEl=document.getElementById('cloudServer');
+  const backend=backendEl?backendEl.value:(C.backend||'supabase');
+  const server=serverEl?(serverEl.value||'').trim().replace(/\/+$/, ''):(C.server||'');
   if(code.length<3){toast('Code du registre trop court');return;}
   if(pin.length<4){toast('Code d\'accès : 4 caractères minimum');return;}
-  const old=C.code;
+  if(backend==='pc'&&!/^https?:\/\//i.test(server)){toast('Entrez l\'adresse complète du serveur PC (ex. http://192.168.1.25:8080)');return;}
+  const old=C.code,oldBackend=C.backend,oldServer=C.server;
   const st=document.getElementById('mcCloudStatus');if(st)st.innerHTML='<span class="pill">Connexion...</span>';
+  C.backend=backend;C.server=server;
   try{
     const j=await mcRpc('mc_open',{p_code:code,p_pin:pin,p_name:S.org.name||'Mon Courrier'});
     if(!j.ok){toast(j.error||'Connexion impossible');if(st)st.innerHTML=mcCloudStatus();return;}
-    C.code=code;C.pin=pin;C.status='';if(old!==code)C.cursor=0;saveCloud();
+    C.code=code;C.pin=pin;C.status='';if(old!==code||oldBackend!==backend||oldServer!==server)C.cursor=0;saveCloud();
     const ok=await syncCloud(true,true);
     render();
     if(ok)toast(j.created?'Registre créé et synchronisé':'Registre ouvert et synchronisé');
-  }catch(e){toast('Réseau indisponible : réessayez quand la connexion revient');if(st)st.innerHTML=mcCloudStatus();}
+  }catch(e){C.backend=oldBackend||'supabase';C.server=oldServer||'';toast(e.message==='SERVEUR_INJOIGNABLE'?'Serveur PC injoignable : vérifiez que le PC est allumé et l\'adresse saisie':'Réseau indisponible : réessayez quand la connexion revient');if(st)st.innerHTML=mcCloudStatus();}
 }
 function mcNormalizeSeq(){
   ['in','out'].forEach(function(dir){let max=0;S.items.forEach(function(m){if(m.dir!==dir)return;const mt=String(m.no||'').match(/(\d+)$/);if(mt){const n=parseInt(mt[1],10);if(n>max)max=n;}});const k=dir==='in'?'inSeq':'outSeq';S.meta[k]=Math.max(Number(S.meta[k])||1,max+1);});
@@ -210,7 +225,7 @@ async function syncCloud(manual,silent){
     return true;
   }catch(e){
     C.status='error';saveCloud();
-    if(manual)toast(e.message==='CODE_ACCES_INCORRECT'?'Code d\'accès incorrect':e.message==='REGISTRE_INTROUVABLE'?'Registre introuvable':'Synchronisation impossible : vérifiez le réseau');
+    if(manual)toast(e.message==='CODE_ACCES_INCORRECT'?'Code d\'accès incorrect':e.message==='REGISTRE_INTROUVABLE'?'Registre introuvable':e.message==='SERVEUR_INJOIGNABLE'?'Serveur PC injoignable : vérifiez le PC et l\'adresse':'Synchronisation impossible : vérifiez le réseau');
     if(ui.view==='settings')render();
     return false;
   }finally{MC_SYNCING=false;}
@@ -399,7 +414,7 @@ function renderSettings(){
   h+=`<button class="btn block" style="margin-top:16px" onclick="saveSettings()">💾 Enregistrer les réglages</button></div>`;
   h+=cloudSettingsCard();
   h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>💾 Sauvegarde des données</h3><p class="hint">Vos données restent sur cet appareil. Sauvegardez-les régulièrement dans un fichier.</p><div class="actions"><button class="btn secondary" onclick="backupData()">📤 Sauvegarder mes données</button><label class="btn secondary" for="restoreInput">📂 Restaurer</label><input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)"></div></div><div class="settings-block"><div class="danger-zone"><b>Zone sensible</b><div class="hint">Efface courriers, catégories, services et réglages sur cet appareil. Action irréversible.</div><button class="btn danger small" style="margin-top:10px" onclick="resetData()">🗑 Effacer toutes les données</button></div></div></div>`;
-  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Mon Courrier 1.2 · Hors ligne + synchronisation Supabase<br><b>Idrissdev 2027 · Editbyidriss2027</b></p>`;return h;
+  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Mon Courrier 1.3 · Hors ligne + Supabase ou serveur PC<br><b>Idrissdev 2027 · Editbyidriss2027</b></p>`;return h;
 }
 function setColor(hex){const i=document.getElementById('setColor');if(i)i.value=hex;const p=document.getElementById('colorPreview');if(p)p.style.background=hex;const h=document.getElementById('colorHex');if(h)h.textContent=hex;S.org.color=hex;applyTheme();}
 function captureSettingsForm(){const o=S.org,g=id=>document.getElementById(id);if(g('setName'))o.name=(g('setName').value||'').trim()||'Mon Courrier';if(g('setType'))o.type=(g('setType').value||'').trim();if(g('setOwner'))o.owner=(g('setOwner').value||'').trim();if(g('setPhone'))o.phone=(g('setPhone').value||'').trim();if(g('setAddress'))o.address=(g('setAddress').value||'').trim();if(g('setSlogan'))o.slogan=(g('setSlogan').value||'').trim();if(g('setNote'))o.note=(g('setNote').value||'').trim();if(g('setPrefixIn'))o.prefixIn=((g('setPrefixIn').value||'').trim()||'AR').toUpperCase();if(g('setPrefixOut'))o.prefixOut=((g('setPrefixOut').value||'').trim()||'DP').toUpperCase();if(g('setTheme'))o.theme=g('setTheme').value;if(g('setColor'))o.color=g('setColor').value||o.color;}
@@ -417,6 +432,9 @@ function resetData(){if(!confirm('Effacer tous les courriers, catégories, servi
 
 function init(){try{const h=(location.hash||'').replace('#','');const ok=['home','register','new','reports','settings'];if(ok.includes(h))ui.view=h;history.replaceState({view:ui.view},'','#'+ui.view);}catch(e){}render();window.addEventListener('popstate',function(e){let v=(e.state&&e.state.view)||(location.hash||'').replace('#','')||'home';if(['home','register','new','reports','settings'].includes(v)){ui.view=v;render();}});window.addEventListener('online',function(){if(C.code)syncCloud(false);});window.addEventListener('offline',function(){if(ui.view==='settings')render();});setInterval(function(){if(C.code&&mcIsOnline()&&!document.hidden)syncCloud(false);},30000);if(C.code&&mcIsOnline())setTimeout(function(){syncCloud(false);},1200);}
 init();
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>

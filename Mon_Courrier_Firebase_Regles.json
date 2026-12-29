@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "mon_courrier": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Mon Courrier 1.1
+# Mon Courrier 1.2
 
 Registre du courrier pour Android et navigateur : courriers arrivés et partis, numérotation automatique, statuts, recherche, rapports, export CSV, sauvegarde JSON et personnalisation complète. L’application fonctionne **hors ligne** et propose une **synchronisation Supabase optionnelle** pour partager un même registre entre plusieurs appareils.
 
@@ -15,7 +15,7 @@ La page de présentation et de téléchargement est publiée avec GitHub Pages d
 
 ## Synchronisation Supabase
 
-Dans **Réglages → ☁ Synchronisation Supabase**, saisissez un code de registre et un code d’accès (4 caractères minimum), puis appuyez sur **Créer / ouvrir le registre**. Sur un autre appareil, saisissez le même code et le même code d’accès pour retrouver les mêmes courriers. Sans réseau, les données restent sur le téléphone et sont envoyées au retour de la connexion.
+Dans **Réglages → ☁ Synchronisation Supabase**, saisissez un code de registre et un code d’accès (4 caractères minimum), puis appuyez sur **Créer / ouvrir le registre**. Le bouton **🔑 Changer le code d’accès** permet de modifier le code d’accès du registre depuis l’application. Sur un autre appareil, saisissez le même code et le même code d’accès pour retrouver les mêmes courriers. Sans réseau, les données restent sur le téléphone et sont envoyées au retour de la connexion.
 
 ## Sécurité et confidentialité
 

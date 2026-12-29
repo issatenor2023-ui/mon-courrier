@@ -110,7 +110,7 @@ function loadState(){
 let S=loadState();
 let ui={view:'home',q:'',dir:'all',status:'all',newDir:'in',editing:null,period:'today'};
 
-/* ===== Mon Courrier 1.1 : synchronisation Supabase ===== */
+/* ===== Mon Courrier 1.2 : synchronisation Supabase ===== */
 const CKEY='mon_courrier_cloud_v1';
 const SUPABASE_URL='https://ljvtaklcfgzobhjfjdbs.supabase.co';
 const SUPABASE_KEY='sb_publishable_tve0pwe8nYcrdh02xT2F_g_IOYzb8rj';
@@ -136,12 +136,30 @@ function cloudSettingsCard(){
   let h='<div class="card" style="margin-top:12px"><div class="settings-block"><h3>☁ Synchronisation Supabase</h3><p class="hint">Pour partager le même registre entre plusieurs téléphones, entrez le même code et le même code d\'accès sur chaque appareil.</p>';
   h+='<div id="mcCloudStatus" style="margin:9px 0 12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center">'+mcCloudStatus()+'</div>';
   h+='<div class="grid2"><div class="field"><label>Code du registre</label><input id="cloudCode" value="'+esc(C.code||'')+'" placeholder="Ex. secretariat-01" autocapitalize="none" autocomplete="off"></div><div class="field"><label>Code d\'accès</label><input id="cloudPin" type="password" value="'+esc(C.pin||'')+'" placeholder="4 car. minimum" autocomplete="new-password"></div></div>';
-  h+='<div class="actions" style="margin-top:12px"><button class="btn" onclick="cloudConnect()">Créer / ouvrir le registre</button><button class="btn secondary" onclick="syncCloud(true)">Synchroniser maintenant</button>'+(C.code?'<button class="btn ghost" onclick="cloudForget()">Quitter</button>':'')+'</div>';
+  h+='<div class="actions" style="margin-top:12px"><button class="btn" onclick="cloudConnect()">Créer / ouvrir le registre</button><button class="btn secondary" onclick="syncCloud(true)">Synchroniser maintenant</button>'+(C.code?'<button class="btn ghost" onclick="cloudForget()">Quitter</button><button class="btn ghost" onclick="cloudChangePin()">🔑 Changer le code d\'accès</button>':'')+'</div>';
   h+='<div class="hint">Si le registre n\'existe pas encore, il est créé automatiquement. Le code d\'accès est chiffré côté serveur. Sans réseau, tout continue de fonctionner sur le téléphone.</div></div></div>';
   return h;
 }
 function cloudSoon(){if(!C.code)return;clearTimeout(MC_TIMER);MC_TIMER=setTimeout(function(){syncCloud(false);},1800);}
 function cloudForget(){if(!confirm('Quitter ce registre sur cet appareil ? Les courriers déjà téléchargés restent ici.'))return;C=blankCloud();saveCloud();render();toast('Registre quitté sur cet appareil');}
+
+function cloudChangePin(){
+  if(!C.code||!C.pin){toast('Connectez d\'abord le registre');return;}
+  const html=modalHead('Changer le code d\'accès')+'<div class="field"><label>Ancien code d\'accès</label><input id="cpOld" type="password" placeholder="Ancien code d\'accès" autocomplete="current-password"></div><div class="field"><label>Nouveau code d\'accès</label><input id="cpNew" type="password" placeholder="6 caractères minimum" autocomplete="new-password"></div><div class="field"><label>Confirmer le nouveau code</label><input id="cpNew2" type="password" placeholder="Répétez le nouveau code" autocomplete="new-password"></div><p class="hint">Après le changement, les autres téléphones devront saisir le nouveau code d\'accès dans Réglages puis appuyer sur Créer / ouvrir le registre.</p><button class="btn block" style="margin-top:12px" onclick="cloudChangePinSubmit()">Changer le code d\'accès</button>';
+  openModal(html);
+}
+async function cloudChangePinSubmit(){
+  const old=(document.getElementById('cpOld').value||'');const n1=(document.getElementById('cpNew').value||'');const n2=(document.getElementById('cpNew2').value||'');
+  if(!old){toast('Entrez l\'ancien code d\'accès');return;}
+  if(n1.length<6){toast('Le nouveau code doit avoir au moins 6 caractères');return;}
+  if(n1!==n2){toast('Les deux nouveaux codes ne correspondent pas');return;}
+  try{
+    const j=await mcRpc('mc_change_pin',{p_code:C.code,p_old_pin:old,p_new_pin:n1});
+    if(!j.ok){toast(j.error==='ANCIEN_CODE_INCORRECT'?'Ancien code d\'accès incorrect':j.error==='REGISTRE_INTROUVABLE'?'Registre introuvable':j.error||'Changement impossible');return;}
+    C.pin=n1;saveCloud();closeModal();render();toast('Code d\'accès changé. Mettez-le à jour sur les autres téléphones.');
+  }catch(e){toast('Réseau indisponible : réessayez quand la connexion revient');}
+}
+
 async function cloudConnect(){
   const code=(document.getElementById('cloudCode').value||'').trim().toLowerCase();
   const pin=(document.getElementById('cloudPin').value||'');
@@ -381,7 +399,7 @@ function renderSettings(){
   h+=`<button class="btn block" style="margin-top:16px" onclick="saveSettings()">💾 Enregistrer les réglages</button></div>`;
   h+=cloudSettingsCard();
   h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>💾 Sauvegarde des données</h3><p class="hint">Vos données restent sur cet appareil. Sauvegardez-les régulièrement dans un fichier.</p><div class="actions"><button class="btn secondary" onclick="backupData()">📤 Sauvegarder mes données</button><label class="btn secondary" for="restoreInput">📂 Restaurer</label><input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)"></div></div><div class="settings-block"><div class="danger-zone"><b>Zone sensible</b><div class="hint">Efface courriers, catégories, services et réglages sur cet appareil. Action irréversible.</div><button class="btn danger small" style="margin-top:10px" onclick="resetData()">🗑 Effacer toutes les données</button></div></div></div>`;
-  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Mon Courrier 1.1 · Hors ligne + synchronisation Supabase<br><b>Idrissdev 2027 · Editbyidriss2027</b></p>`;return h;
+  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Mon Courrier 1.2 · Hors ligne + synchronisation Supabase<br><b>Idrissdev 2027 · Editbyidriss2027</b></p>`;return h;
 }
 function setColor(hex){const i=document.getElementById('setColor');if(i)i.value=hex;const p=document.getElementById('colorPreview');if(p)p.style.background=hex;const h=document.getElementById('colorHex');if(h)h.textContent=hex;S.org.color=hex;applyTheme();}
 function captureSettingsForm(){const o=S.org,g=id=>document.getElementById(id);if(g('setName'))o.name=(g('setName').value||'').trim()||'Mon Courrier';if(g('setType'))o.type=(g('setType').value||'').trim();if(g('setOwner'))o.owner=(g('setOwner').value||'').trim();if(g('setPhone'))o.phone=(g('setPhone').value||'').trim();if(g('setAddress'))o.address=(g('setAddress').value||'').trim();if(g('setSlogan'))o.slogan=(g('setSlogan').value||'').trim();if(g('setNote'))o.note=(g('setNote').value||'').trim();if(g('setPrefixIn'))o.prefixIn=((g('setPrefixIn').value||'').trim()||'AR').toUpperCase();if(g('setPrefixOut'))o.prefixOut=((g('setPrefixOut').value||'').trim()||'DP').toUpperCase();if(g('setTheme'))o.theme=g('setTheme').value;if(g('setColor'))o.color=g('setColor').value||o.color;}

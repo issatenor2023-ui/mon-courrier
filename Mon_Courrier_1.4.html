@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12508c">
+<title>Mon Courrier</title>
+<style>
+:root{
+  --primary:#0b6b4f;--primary-dark:#084d39;--primary-soft:#e6f3ed;--accent:#f4b41a;--accent-soft:#fff3cf;
+  --bg:#f4f7f5;--card:#ffffff;--text:#13261e;--muted:#667a72;--line:#dbe8e1;--danger:#c53a32;--danger-soft:#fdecea;
+  --success:#16865a;--success-soft:#e4f5ec;--shadow:0 10px 28px rgba(17,64,47,.09);--shadow-sm:0 4px 12px rgba(17,64,47,.07)
+}
+html[data-theme="dark"]{
+  --bg:#0a1411;--card:#11211b;--text:#edf7f2;--muted:#98b1a5;--line:#243d33;--primary-soft:#16362b;--accent-soft:#3b3117;--danger-soft:#3b1c1a;--success-soft:#17382a;--shadow:0 10px 28px rgba(0,0,0,.36);--shadow-sm:0 4px 12px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;font-size:15px;line-height:1.42}
+button,input,select,textarea{font:inherit} button{cursor:pointer} h1,h2,h3,h4,p{margin:0} a{color:inherit}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,var(--primary),var(--primary-dark));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;overflow:hidden;flex:none;box-shadow:var(--shadow-sm)}.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}.brand h1{font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}.brand p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--text);width:42px;height:42px;border-radius:14px;font-size:19px;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(98px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 14px 40px rgba(8,48,35,.22)}
+.nav button{border:0;background:transparent;color:var(--muted);padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:650;min-height:50px}.nav button .ni{font-size:18px;line-height:1}.nav button.active{background:var(--primary);color:#fff}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .eyebrow{font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.06em}.hero h2{font-size:25px;margin-top:4px;line-height:1.15}.hero .slogan{font-size:13px;opacity:.86;margin-top:4px}.hero-total{background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;width:fit-content;min-width:200px}.hero-total span{font-size:12px;opacity:.85}.hero-total strong{font-size:27px;letter-spacing:-.02em}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 9px}.section-title h3{font-size:16px}.linkbtn{border:0;background:transparent;color:var(--primary);font-weight:700;font-size:12px;padding:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm);min-width:0}.stat .st{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px}.stat strong{font-size:19px;line-height:1.15;overflow-wrap:anywhere}.stat small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.stat.primary{background:var(--primary-soft);border-color:transparent}.stat.warn{background:var(--accent-soft);border-color:transparent}.stat.danger{background:var(--danger-soft);border-color:transparent}.stat.good{background:var(--success-soft);border-color:transparent}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:15px;padding:12px 13px;margin-top:10px;box-shadow:var(--shadow-sm)}.alert.danger{border-left-color:var(--danger)}.alert b{display:block;font-size:13px}.alert span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:12px 14px;font-weight:750;background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}.btn.alt{background:var(--accent);color:#2b2100}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.ghost{background:transparent;color:var(--primary);box-shadow:none;border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn.small{padding:8px 11px;min-height:36px;font-size:12px;border-radius:11px}.btn.block{width:100%}.btn:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.actions .btn{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-sm)}.card + .card{margin-top:10px}
+.list-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}.list-item:last-child{border-bottom:0;padding-bottom:0}.list-item:first-child{padding-top:0}.avatar{width:40px;height:40px;border-radius:13px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:17px;flex:none}.li-body{flex:1;min-width:0}.li-body b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li-body span{font-size:11px;color:var(--muted)}.li-right{text-align:right;font-weight:750;font-size:13px;flex:none}.empty{text-align:center;padding:24px 14px;color:var(--muted);font-size:13px}.empty .big{font-size:32px;display:block;margin-bottom:7px}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}.field label{font-size:12px;font-weight:650;color:var(--muted)}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:13px;padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.field textarea{min-height:70px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .field{margin-top:0}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.muted{color:var(--muted);font-size:12px}.hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:750}.pill.warn{background:var(--accent-soft);color:#8a5a00}.pill.danger{background:var(--danger-soft);color:var(--danger)}.pill.good{background:var(--success-soft);color:var(--success)}
+.scrollx{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}.scrollx::-webkit-scrollbar{display:none}.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:999px;white-space:nowrap;font-size:12px;font-weight:650}.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:0 12px;margin:10px 0 8px}.searchbar span{opacity:.6}.searchbar input{border:0;outline:0;background:transparent;color:var(--text);padding:12px 2px;width:100%}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-card{border:1px solid var(--line);background:var(--card);border-radius:17px;padding:12px;text-align:left;box-shadow:var(--shadow-sm);position:relative;min-height:105px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}.product-card:active{transform:scale(.985)}.product-card h4{font-size:13px;line-height:1.2}.product-card .price{font-weight:800;font-size:14px;color:var(--primary)}.product-card .stockline{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:5px}.product-card.out{opacity:.5}.product-card .plus{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}
+.cart-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-top:12px}.cart-line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.cart-line .ci{flex:1;min-width:0}.cart-line .ci b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cart-line .ci span{font-size:11px;color:var(--muted)}.qtybox{display:flex;align-items:center;gap:7px}.qtybox button{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:17px;line-height:1}.qtybox b{min-width:18px;text-align:center;font-size:12px}.total-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}.total-row.grand{font-size:18px;font-weight:800;color:var(--primary);border-top:1px solid var(--line);padding-top:10px;margin-top:11px}.paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.paybtn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:9px 5px;font-size:11px;font-weight:700}.paybtn.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.credit-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm);margin-top:9px}.credit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.credit-head b{font-size:14px}.credit-head span{font-size:11px;color:var(--muted);display:block;margin-top:2px}.credit-amount{font-size:19px;font-weight:800;color:var(--danger);text-align:right}.progress{height:7px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}.progress i{display:block;height:100%;background:var(--success);border-radius:999px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}.bar{width:100%;max-width:36px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--primary));min-height:4px}.barval{font-size:9px;color:var(--muted);white-space:nowrap}.barlabel{font-size:9px;color:var(--muted);white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,25,18,.55);display:none;align-items:flex-end;justify-content:center;padding:0}.modal.open{display:flex}.modal-box{background:var(--card);color:var(--text);width:min(640px,100%);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 50px rgba(0,0,0,.25)}@media(min-width:640px){.modal{align-items:center;padding:20px}.modal-box{border-radius:24px;max-height:88vh}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.modal-head h3{font-size:18px}.xbtn{border:1px solid var(--line);background:var(--bg);color:var(--text);width:34px;height:34px;border-radius:11px;font-size:15px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.modal-actions .full{grid-column:1/-1}
+.receipt-print{background:#fff;color:#1a1a1a;border-radius:12px;padding:18px 14px;font-family:"Courier New",Courier,monospace;font-size:12px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.1)}.receipt-print .r-center{text-align:center}.receipt-print .r-logo{width:54px;height:54px;border-radius:12px;object-fit:cover;margin:0 auto 6px;display:block}.receipt-print h3{font-size:17px;margin:0;text-transform:uppercase;letter-spacing:.03em}.receipt-print .r-muted{color:#555;font-size:11px}.receipt-print hr{border:0;border-top:1px dashed #999;margin:9px 0}.receipt-print .r-row{display:flex;justify-content:space-between;gap:10px;margin:3px 0}.receipt-print .r-total{display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:2px solid #222;border-bottom:2px solid #222;padding:5px 0;margin:6px 0}.receipt-print .r-item{display:flex;justify-content:space-between;gap:10px}.receipt-print .r-note{margin-top:8px;text-align:center;white-space:pre-line}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.swatch{width:32px;height:32px;border-radius:11px;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.logo-preview{width:72px;height:72px;border-radius:20px;background:var(--primary-soft);display:grid;place-items:center;font-size:27px;font-weight:800;color:var(--primary);overflow:hidden;flex:none}.logo-preview img{width:100%;height:100%;object-fit:cover}.settings-block{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.settings-block:first-child{border-top:0;margin-top:0;padding-top:0}.settings-block h3{font-size:15px;margin-bottom:3px}.danger-zone{border:1px solid var(--danger);background:var(--danger-soft);border-radius:16px;padding:12px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:98px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:100;background:#10251d;color:#fff;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:650;max-width:88%;text-align:center;transition:.2s;box-shadow:0 8px 28px rgba(0,0,0,.3)}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.cards.four{grid-template-columns:repeat(4,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}main{padding-left:20px;padding-right:20px}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}.receipt-print,.receipt-print *{visibility:visible!important}.receipt-print{position:absolute;left:0;top:0;width:80mm;max-width:none;margin:0;box-shadow:none;border-radius:0;padding:4mm}}
+</style>
+<style>
+:root{--primary:#12508c;--primary-dark:#0b3a66;--primary-soft:#e7f0fb;--accent:#f0a91f;--accent-soft:#fff3d7;--bg:#f4f7fb;--card:#ffffff;--text:#132333;--muted:#6b7d90;--line:#d9e3ef;--danger:#c53a32;--danger-soft:#fdeceb;--success:#16865a;--success-soft:#e4f5ec;--shadow:0 10px 28px rgba(18,49,86,.10);--shadow-sm:0 4px 12px rgba(18,49,86,.08)}
+html[data-theme="dark"]{--bg:#0a1018;--card:#111b29;--text:#edf4fb;--muted:#97aabd;--line:#24364c;--primary-soft:#17304a;--accent-soft:#3a3018;--danger-soft:#3b1c1a;--success-soft:#17382a;--shadow:0 10px 28px rgba(0,0,0,.36);--shadow-sm:0 4px 12px rgba(0,0,0,.25)}
+.nav{box-shadow:0 14px 40px rgba(8,31,58,.22)}
+.hero-total strong{font-size:30px}
+.mail-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:18px;padding:13px;box-shadow:var(--shadow-sm);margin-top:9px}
+.mail-card.out{border-left-color:var(--accent)}
+.mail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mail-no{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--muted)}
+.dir-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;background:var(--primary-soft);color:var(--primary)}
+.mail-card.out .dir-badge{background:var(--accent-soft);color:#8a5a00}
+.mail-card h4{font-size:14px;line-height:1.28;margin:8px 0 4px}
+.mail-meta{font-size:11px;color:var(--muted);line-height:1.45}
+.mail-actions{display:flex;gap:7px;margin-top:10px}.mail-actions .btn{flex:1}
+.dir-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 3px}.dir-toggle button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:11px 8px;font-size:12px;font-weight:750}.dir-toggle button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.receipt-print.mail-sheet{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.45}
+.mail-sheet .sheet-title{text-align:center;font-weight:800;color:#12508c;letter-spacing:.06em;font-size:12px;margin:8px 0 10px}
+.mail-sheet .r-label{color:#667;font-size:11px}.mail-sheet .r-block{border:1px solid #d8e2ec;border-radius:9px;padding:8px 10px;margin:7px 0;background:#f8fbff}.mail-sheet .r-block b{display:block;font-size:12px;margin-bottom:2px;color:#1c344b}.mail-sheet .r-block span{white-space:pre-wrap}
+.mail-sheet .r-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#e7f0fb;color:#12508c;font-size:10px;font-weight:800}
+.chart-count{font-size:10px;color:var(--muted)}
+.status-todo{background:var(--accent-soft);color:#8a5a00}.status-progress{background:var(--primary-soft);color:var(--primary)}.status-done{background:var(--success-soft);color:var(--success)}.status-archived{background:var(--line);color:var(--muted)}
+.prio-urgent{background:var(--danger-soft);color:var(--danger)}.prio-confidential{background:#efe8fb;color:#6b3fa0}
+html[data-theme="dark"] .prio-confidential{background:#2e2342;color:#d8bfff}
+@media print{body *{visibility:hidden!important}.receipt-print,.receipt-print *{visibility:visible!important}.receipt-print{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;box-shadow:none;border-radius:0;padding:10mm}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div id="brandLogo" class="brand-logo">M</div>
+      <div><h1 id="brandName">Mon Courrier</h1><p id="brandSlogan">Votre courrier, bien suivi</p></div>
+    </div>
+    <button class="iconbtn" onclick="go('settings')" aria-label="Réglages">⚙️</button>
+  </header>
+  <main id="view"></main>
+  <nav class="nav" id="nav">
+    <button id="nav-home" onclick="go('home')"><span class="ni">🏠</span>Accueil</button>
+    <button id="nav-register" onclick="go('register')"><span class="ni">📚</span>Registre</button>
+    <button id="nav-new" onclick="newMail('in')"><span class="ni">➕</span>Nouveau</button>
+    <button id="nav-reports" onclick="go('reports')"><span class="ni">📊</span>Rapports</button>
+    <button id="nav-settings" onclick="go('settings')"><span class="ni">⚙️</span>Réglages</button>
+  </nav>
+</div>
+<div id="modal" class="modal" onclick="if(event.target===this) closeModal()"><div id="modalBox" class="modal-box"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const KEY='mon_courrier_v1';
+const DEFAULT_CATS=['Administration','Demande','Facture','Convocation','Information','Plainte','Autre'];
+const DEFAULT_SERVICES=['Direction','Secrétariat','Comptabilité','Courrier'];
+const STATUS={todo:'À traiter',progress:'En cours',done:'Traité',archived:'Archivé'};
+const PRIORITY={normal:'Normal',urgent:'Urgent',confidential:'Confidentiel'};
+
+function defaultState(){
+  return {org:{name:'Mon Courrier',type:'Registre personnel',owner:'',phone:'',address:'',slogan:'Votre courrier, bien suivi',note:'Fiche éditée par Mon Courrier',color:'#12508c',theme:'light',logo:'',prefixIn:'AR',prefixOut:'DP'},categories:[...DEFAULT_CATS],services:[...DEFAULT_SERVICES],items:[],meta:{inSeq:1,outSeq:1}};
+}
+function loadState(){
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!o.org)return defaultState();const d=defaultState();return {...d,...o,org:{...d.org,...o.org},meta:{...d.meta,...o.meta},categories:Array.isArray(o.categories)&&o.categories.length?o.categories:d.categories,services:Array.isArray(o.services)&&o.services.length?o.services:d.services,items:Array.isArray(o.items)?o.items:[]};}catch(e){return defaultState();}
+}
+let S=loadState();
+let ui={view:'home',q:'',dir:'all',status:'all',newDir:'in',editing:null,period:'today'};
+
+/* ===== Mon Courrier 1.4 : synchronisation Firebase, Supabase ou serveur PC ===== */
+const CKEY='mon_courrier_cloud_v1';
+const SUPABASE_URL='https://ljvtaklcfgzobhjfjdbs.supabase.co';
+const SUPABASE_KEY='sb_publishable_tve0pwe8nYcrdh02xT2F_g_IOYzb8rj';
+const FIREBASE_DB='https://mon-couriel-default-rtdb.firebaseio.com';
+const FIREBASE_ROOT='mon_courrier';
+function blankCloud(){return {code:'',pin:'',cursor:0,last:0,status:'',backend:'firebase',server:''};}
+function loadCloud(){try{const o=JSON.parse(localStorage.getItem(CKEY));return Object.assign(blankCloud(),o||{});}catch(e){return blankCloud();}}
+let C=loadCloud();
+let MC_SYNCING=false, MC_TIMER=null;
+function saveCloud(){try{localStorage.setItem(CKEY,JSON.stringify(C));}catch(e){}}
+function mcIsOnline(){return navigator.onLine!==false;}
+function mcFbBase(){return ((typeof window!=='undefined'&&window.MC_FIREBASE_URL)||FIREBASE_DB).replace(/\/+$/,'');}
+function mcFbRegistryUrl(code){return mcFbBase()+'/'+FIREBASE_ROOT+'/registries/'+encodeURIComponent(code)+'.json';}
+function mcRandHex(n){let a=new Uint8Array(n);if(typeof crypto!=='undefined'&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);return Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+async function mcSha256Hex(str){
+  if(typeof crypto!=='undefined'&&crypto.subtle&&crypto.subtle.digest&&typeof TextEncoder!=='undefined'){
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(str)));
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+  }
+  throw new Error('CRYPTO_INDISPONIBLE');
+}
+async function mcHashPin(pin,salt){return mcSha256Hex(String(salt||'')+':'+String(pin||''));}
+async function mcVerifyPin(pin,salt,hash){var a=await mcHashPin(pin,salt),b=String(hash||'');if(a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
+async function mcFbFetch(url,opt){
+  var r;try{r=await fetch(url,opt);}catch(e){throw new Error('FIREBASE_INJOIGNABLE');}
+  var txt='';try{txt=await r.text();}catch(e){}
+  var j=null;if(txt){try{j=JSON.parse(txt);}catch(e){}}
+  var err=(j&&(j.error||j.message))||'';
+  if(r.status===401||r.status===403||/Permission denied/i.test(err))throw new Error('REGLES_FIREBASE');
+  if(r.status===412)return {conflict:true,status:r.status,j:j,etag:''};
+  if(!r.ok)throw new Error(err||('Erreur Firebase '+r.status));
+  return {j:j,etag:r.headers.get('etag')||'',conflict:false,status:r.status};
+}
+async function mcFbGet(code){return await mcFbFetch(mcFbRegistryUrl(code),{method:'GET',headers:{'X-Firebase-ETag':'true'},cache:'no-store'});}
+async function mcFbPut(code,obj,etag){var h={'Content-Type':'application/json'};if(etag)h['If-Match']=etag;return await mcFbFetch(mcFbRegistryUrl(code),{method:'PUT',headers:h,body:JSON.stringify(obj)});}
+async function mcFbPatch(code,obj){return await mcFbFetch(mcFbRegistryUrl(code),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});}
+async function mcFirebaseRpc(fn,body){
+  body=body||{};
+  if(fn==='mc_open'){
+    var code=String(body.p_code||'').trim().toLowerCase(),pin=String(body.p_pin||''),name=String(body.p_name||'').trim()||'Mon Courrier';
+    if(!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(code))return {ok:false,error:"Code du registre invalide (3 à 32 caractères : lettres, chiffres, tiret)."};
+    if(pin.length<4)return {ok:false,error:"Le code d'accès doit avoir au moins 4 caractères."};
+    var cur=await mcFbGet(code);
+    if(cur.j===null||cur.j===undefined||cur.j===''){
+      var salt=mcRandHex(16),pinHash=await mcHashPin(pin,salt),now=Date.now();
+      await mcFbPut(code,{v:1,code:code,name:name,salt:salt,pinHash:pinHash,created:now,updated:now,seq:0,items:{},deleted:{}},'');
+      return {ok:true,created:true,code:code};
+    }
+    if(!(await mcVerifyPin(pin,cur.j.salt,cur.j.pinHash)))return {ok:false,error:"Code d'accès incorrect pour ce registre."};
+    return {ok:true,created:false,code:code};
+  }
+  if(fn==='mc_change_pin'){
+    var cc=String(body.p_code||'').trim().toLowerCase(),oldp=String(body.p_old_pin||''),newp=String(body.p_new_pin||'');
+    if(newp.length<6)return {ok:false,error:"Le nouveau code d'accès doit avoir au moins 6 caractères."};
+    var cr=await mcFbGet(cc);if(!cr.j)return {ok:false,error:'REGISTRE_INTROUVABLE'};
+    if(!(await mcVerifyPin(oldp,cr.j.salt,cr.j.pinHash)))return {ok:false,error:'ANCIEN_CODE_INCORRECT'};
+    var ns=mcRandHex(16),nh=await mcHashPin(newp,ns);
+    await mcFbPatch(cc,{salt:ns,pinHash:nh,updated:Date.now()});
+    return {ok:true,code:cc};
+  }
+  if(fn==='mc_sync'){
+    var sc=String(body.p_code||'').trim().toLowerCase(),sp=String(body.p_pin||''),since=Number(body.p_since||0)||0,inc=Array.isArray(body.p_items)?body.p_items:[];
+    for(var attempt=0;attempt<5;attempt++){
+      var g=await mcFbGet(sc);if(!g.j)return {ok:false,error:'REGISTRE_INTROUVABLE'};
+      if(!(await mcVerifyPin(sp,g.j.salt,g.j.pinHash)))return {ok:false,error:'CODE_ACCES_INCORRECT'};
+      var reg=g.j;reg.items=(reg.items&&typeof reg.items==='object')?reg.items:{};reg.deleted=(reg.deleted&&typeof reg.deleted==='object')?reg.deleted:{};
+      var seq=Number(reg.seq)||0,changed=false;
+      for(var ii=0;ii<inc.length;ii++){
+        var x=inc[ii];if(!x||typeof x!=='object')continue;
+        var id=String(x.id||'').trim();if(!id)continue;
+        var up=Number(x.updatedAt||0);if(!isFinite(up)||up<=0)up=Date.now();
+        var del=!!x.deleted;
+        if(reg.deleted[id])continue;
+        var ex=reg.items[id];
+        if(ex){
+          if(del){delete reg.items[id];reg.deleted[id]={updatedAt:up,rev:++seq};changed=true;}
+          else if(up>Number(ex.updatedAt||0)){var cp=Object.assign({},x);delete cp.deleted;reg.items[id]={payload:cp,updatedAt:up,rev:++seq};changed=true;}
+        }else{
+          if(del){reg.deleted[id]={updatedAt:up,rev:++seq};changed=true;}
+          else{var cp2=Object.assign({},x);delete cp2.deleted;reg.items[id]={payload:cp2,updatedAt:up,rev:++seq};changed=true;}
+        }
+      }
+      var cursor=seq,outItems=[],outDeleted=[],k;
+      for(k in reg.items){var row=reg.items[k];if(row&&Number(row.rev||0)>since)outItems.push({id:k,payload:row.payload,item_updated_at:Number(row.updatedAt)||0,rev:Number(row.rev)||0});}
+      for(k in reg.deleted){var dr=reg.deleted[k];if(dr&&Number(dr.rev||0)>since)outDeleted.push(k);}
+      if(changed){reg.seq=seq;reg.updated=Date.now();var res=await mcFbPut(sc,reg,g.etag);if(res.conflict)continue;}
+      return {ok:true,items:outItems,deleted:outDeleted,cursor:cursor};
+    }
+    throw new Error('SYNCHRONISATION_OCCUPEE');
+  }
+  return {ok:false,error:'FONCTION_INCONNUE'};
+}
+async function mcRpc(fn,body){
+  if(C.backend==='firebase')return await mcFirebaseRpc(fn,body);
+  const pc=(C.backend==='pc');
+  const base=(C.server||'').replace(/\/+$/, '');
+  if(pc&&!/^https?:\/\//i.test(base))throw new Error('ADRESSE_SERVEUR_INVALIDE');
+  const url=pc?base+'/rpc/'+fn:SUPABASE_URL+'/rest/v1/rpc/'+fn;
+  const opt=pc?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)};
+  let r;try{r=await fetch(url,opt);}catch(e){throw new Error(pc?'SERVEUR_INJOIGNABLE':'SUPABASE_INJOIGNABLE');}
+  let j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.error||j.message))||('Erreur serveur '+r.status));
+  return j||{ok:false,error:'Réponse vide'};
+}
+function mcCloudStatus(){
+  if(!C.code)return '<span class="pill warn">Non connecté</span> <span class="muted">Vos données restent sur cet appareil.</span>';
+  if(!mcIsOnline())return '<span class="pill warn">Hors ligne</span> <span class="muted">Les données seront envoyées au retour du réseau.</span>';
+  if(MC_SYNCING)return '<span class="pill">Synchronisation...</span>';
+  return '<span class="pill good">Registre : '+esc(C.code)+'</span>'+(C.backend==='firebase'?' <span class="muted">Firebase</span>':C.backend==='pc'?' <span class="muted">Serveur PC</span>':' <span class="muted">Supabase</span>')+(C.last?' <span class="muted">Dernière synchro : '+esc(fmtTime(C.last))+'</span>':' <span class="muted">Pas encore synchronisé</span>')+' <span class="muted">'+S.items.length+' courrier(s)</span>';
+}
+function mcToggleBackend(){const m=document.getElementById('cloudBackend');const box=document.getElementById('mcPcBox');if(m&&box)box.style.display=(m.value==='pc'?'block':'none');}
+function cloudSettingsCard(){
+  const be=C.backend||'firebase';const pc=(be==='pc');
+  let h='<div class="card" style="margin-top:12px"><div class="settings-block"><h3>☁ Synchronisation des appareils</h3><p class="hint">Choisissez Firebase en ligne (aucun serveur à gérer), Supabase, ou votre propre serveur PC. Entrez le même code de registre et le même code d\'accès sur chaque téléphone.</p>';
+  h+='<div id="mcCloudStatus" style="margin:9px 0 12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center">'+mcCloudStatus()+'</div>';
+  h+='<div class="field"><label>Mode de synchronisation</label><select id="cloudBackend" onchange="mcToggleBackend()"><option value="firebase"'+(be==='firebase'?' selected':'')+'>Firebase en ligne (simple)</option><option value="supabase"'+(be==='supabase'?' selected':'')+'>Supabase en ligne</option><option value="pc"'+(pc?' selected':'')+'>Serveur SQL sur mon PC</option></select></div>';
+  h+='<div id="mcPcBox" style="display:'+(pc?'block':'none')+';margin-top:10px"><div class="field"><label>Adresse du serveur PC</label><input id="cloudServer" value="'+esc(C.server||'')+'" placeholder="http://192.168.1.25:8080" autocapitalize="none" autocomplete="off"></div><div class="hint">Même Wi-Fi : recopiez l\'adresse 192.168… affichée par la fenêtre du serveur. À distance : utilisez l\'adresse Tailscale du PC (100.x.x.x). Le PC doit rester allumé et connecté.</div></div>';
+  if(be==='firebase')h+='<div class="hint" style="margin-top:8px">Firebase ne demande ni PC ni adresse de serveur. Au premier essai, publiez les règles Firebase indiquées dans le guide, puis utilisez la connexion Internet.</div>';
+  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label>Code du registre</label><input id="cloudCode" value="'+esc(C.code||'')+'" placeholder="Ex. secretariat-01" autocapitalize="none" autocomplete="off"></div><div class="field"><label>Code d\'accès</label><input id="cloudPin" type="password" value="'+esc(C.pin||'')+'" placeholder="4 car. minimum" autocomplete="new-password"></div></div>';
+  h+='<div class="actions" style="margin-top:12px"><button class="btn" onclick="cloudConnect()">Créer / ouvrir le registre</button><button class="btn secondary" onclick="syncCloud(true)">Synchroniser maintenant</button>'+(C.code?'<button class="btn ghost" onclick="cloudForget()">Quitter</button><button class="btn ghost" onclick="cloudChangePin()">🔑 Changer le code d\'accès</button>':'')+'</div>';
+  h+='<div class="hint">Si le registre n\'existe pas encore, il est créé automatiquement. Sans réseau ou si Firebase est injoignable, tout continue de fonctionner sur le téléphone et se synchronise au retour.</div></div></div>';
+  return h;
+}
+function cloudSoon(){if(!C.code)return;clearTimeout(MC_TIMER);MC_TIMER=setTimeout(function(){syncCloud(false);},1800);}
+function cloudForget(){if(!confirm('Quitter ce registre sur cet appareil ? Les courriers déjà téléchargés restent ici.'))return;C=blankCloud();saveCloud();render();toast('Registre quitté sur cet appareil');}
+
+function cloudChangePin(){
+  if(!C.code||!C.pin){toast('Connectez d\'abord le registre');return;}
+  const html=modalHead('Changer le code d\'accès')+'<div class="field"><label>Ancien code d\'accès</label><input id="cpOld" type="password" placeholder="Ancien code d\'accès" autocomplete="current-password"></div><div class="field"><label>Nouveau code d\'accès</label><input id="cpNew" type="password" placeholder="6 caractères minimum" autocomplete="new-password"></div><div class="field"><label>Confirmer le nouveau code</label><input id="cpNew2" type="password" placeholder="Répétez le nouveau code" autocomplete="new-password"></div><p class="hint">Après le changement, les autres téléphones devront saisir le nouveau code d\'accès dans Réglages puis appuyer sur Créer / ouvrir le registre.</p><button class="btn block" style="margin-top:12px" onclick="cloudChangePinSubmit()">Changer le code d\'accès</button>';
+  openModal(html);
+}
+async function cloudChangePinSubmit(){
+  const old=(document.getElementById('cpOld').value||'');const n1=(document.getElementById('cpNew').value||'');const n2=(document.getElementById('cpNew2').value||'');
+  if(!old){toast('Entrez l\'ancien code d\'accès');return;}
+  if(n1.length<6){toast('Le nouveau code doit avoir au moins 6 caractères');return;}
+  if(n1!==n2){toast('Les deux nouveaux codes ne correspondent pas');return;}
+  try{
+    const j=await mcRpc('mc_change_pin',{p_code:C.code,p_old_pin:old,p_new_pin:n1});
+    if(!j.ok){toast(j.error==='ANCIEN_CODE_INCORRECT'?'Ancien code d\'accès incorrect':j.error==='REGISTRE_INTROUVABLE'?'Registre introuvable':j.error||'Changement impossible');return;}
+    C.pin=n1;saveCloud();closeModal();render();toast('Code d\'accès changé. Mettez-le à jour sur les autres téléphones.');
+  }catch(e){toast(e.message==='REGLES_FIREBASE'?'Firebase refuse l\'accès : vérifiez les règles de la base':e.message==='FIREBASE_INJOIGNABLE'?'Connexion Firebase impossible : vérifiez Internet':'Réseau indisponible : réessayez quand la connexion revient');}
+}
+
+async function cloudConnect(){
+  const code=(document.getElementById('cloudCode').value||'').trim().toLowerCase();
+  const pin=(document.getElementById('cloudPin').value||'');
+  const backendEl=document.getElementById('cloudBackend');
+  const serverEl=document.getElementById('cloudServer');
+  const backend=backendEl?backendEl.value:(C.backend||'firebase');
+  const server=serverEl?(serverEl.value||'').trim().replace(/\/+$/, ''):(C.server||'');
+  if(code.length<3){toast('Code du registre trop court');return;}
+  if(pin.length<4){toast('Code d\'accès : 4 caractères minimum');return;}
+  if(backend==='pc'&&!/^https?:\/\//i.test(server)){toast('Entrez l\'adresse complète du serveur PC (ex. http://192.168.1.25:8080)');return;}
+  const old=C.code,oldBackend=C.backend,oldServer=C.server;
+  const st=document.getElementById('mcCloudStatus');if(st)st.innerHTML='<span class="pill">Connexion...</span>';
+  C.backend=backend;C.server=server;
+  try{
+    const j=await mcRpc('mc_open',{p_code:code,p_pin:pin,p_name:S.org.name||'Mon Courrier'});
+    if(!j.ok){toast(j.error||'Connexion impossible');if(st)st.innerHTML=mcCloudStatus();return;}
+    C.code=code;C.pin=pin;C.status='';if(old!==code||oldBackend!==backend||oldServer!==server)C.cursor=0;saveCloud();
+    const ok=await syncCloud(true,true);
+    render();
+    if(ok)toast(j.created?'Registre créé et synchronisé':'Registre ouvert et synchronisé');
+  }catch(e){C.backend=oldBackend||'firebase';C.server=oldServer||'';toast(e.message==='REGLES_FIREBASE'?'Firebase refuse l\'accès : vérifiez les règles de la base dans la console':e.message==='FIREBASE_INJOIGNABLE'?'Firebase injoignable : vérifiez la connexion Internet':e.message==='SERVEUR_INJOIGNABLE'?'Serveur PC injoignable : vérifiez que le PC est allumé et l\'adresse saisie':'Réseau indisponible : réessayez quand la connexion revient');if(st)st.innerHTML=mcCloudStatus();}
+}
+function mcNormalizeSeq(){
+  ['in','out'].forEach(function(dir){let max=0;S.items.forEach(function(m){if(m.dir!==dir)return;const mt=String(m.no||'').match(/(\d+)$/);if(mt){const n=parseInt(mt[1],10);if(n>max)max=n;}});const k=dir==='in'?'inSeq':'outSeq';S.meta[k]=Math.max(Number(S.meta[k])||1,max+1);});
+}
+function mcUniqueNumbers(){
+  let seen={},changed=false;mcNormalizeSeq();
+  S.items.slice().sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).forEach(function(m){const key=(m.dir||'')+'|'+(m.no||'');if(seen[key]){m.no=nextNumber(m.dir);if(m.dir==='in')S.meta.inSeq=(S.meta.inSeq||1)+1;else S.meta.outSeq=(S.meta.outSeq||1)+1;m.updatedAt=Date.now();changed=true;}else seen[key]=1;});
+  return changed;
+}
+async function syncCloud(manual,silent){
+  if(!C.code||!C.pin){if(manual)toast('Entrez d\'abord le code du registre et le code d\'accès');return false;}
+  if(MC_SYNCING)return false;
+  if(!mcIsOnline()){if(manual)toast('Hors ligne : les données restent sur cet appareil');if(ui.view==='settings')render();return false;}
+  MC_SYNCING=true;if(ui.view==='settings')render();
+  const now=Date.now();
+  try{
+    S.items.forEach(function(m){if(!m.updatedAt)m.updatedAt=m.createdAt||now;});
+    const tombs=(Array.isArray(S.deletedIds)?S.deletedIds:[]).map(function(id){return {id:id,deleted:true,updatedAt:now};});
+    const push=S.items.concat(tombs);
+    const j=await mcRpc('mc_sync',{p_code:C.code,p_pin:C.pin,p_since:Number(C.cursor)||0,p_items:push});
+    if(!j.ok){throw new Error(j.error||'Synchronisation refusée');}
+    const map={};S.items.forEach(function(m){map[m.id]=m;});
+    (j.items||[]).forEach(function(row){let p=row.payload;if(!p)return;if(!p.id)p.id=row.id;if(!map[p.id]||(Number(p.updatedAt)||0)>(Number(map[p.id].updatedAt)||0))map[p.id]=p;});
+    (j.deleted||[]).forEach(function(id){delete map[id];});
+    S.items=Object.keys(map).map(function(k){return map[k];});
+    const renum=mcUniqueNumbers();
+    S.deletedIds=[];
+    C.cursor=Number(j.cursor)||C.cursor;C.last=Date.now();C.status='ok';saveCloud();
+    localStorage.setItem(KEY,JSON.stringify(S));
+    if(renum)setTimeout(function(){syncCloud(false);},1500);
+    if(ui.view==='settings')render();
+    if(manual&&!silent)toast('Synchronisation terminée : '+S.items.length+' courrier(s)');
+    return true;
+  }catch(e){
+    C.status='error';saveCloud();
+    if(manual)toast(e.message==='CODE_ACCES_INCORRECT'?'Code d\'accès incorrect':e.message==='REGISTRE_INTROUVABLE'?'Registre introuvable':e.message==='REGLES_FIREBASE'?'Firebase refuse l\'accès : vérifiez les règles de la base':e.message==='FIREBASE_INJOIGNABLE'?'Connexion Firebase impossible : vérifiez Internet':e.message==='SERVEUR_INJOIGNABLE'?'Serveur PC injoignable : vérifiez le PC et l\'adresse':'Synchronisation impossible : vérifiez le réseau');
+    if(ui.view==='settings')render();
+    return false;
+  }finally{MC_SYNCING=false;}
+}
+
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));cloudSoon();}catch(e){toast('Stockage plein : réduisez le logo.');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function num(v){const n=Number(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0;}
+function pad4(n){return String(n||1).padStart(4,'0');}
+function dayKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function dateInput(ts){return dayKey(ts);}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),2400);}
+function hexToRgb(hex){let h=(hex||'#12508c').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
+function shade(hex,amt){const c=hexToRgb(hex);const f=v=>Math.max(0,Math.min(255,Math.round(v+(amt<0?v*amt:(255-v)*amt))));return '#'+[f(c.r),f(c.g),f(c.b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function applyTheme(){const col=S.org.color||'#12508c';const rgb=hexToRgb(col);const dark=S.org.theme==='dark';document.documentElement.setAttribute('data-theme',dark?'dark':'light');const st=document.documentElement.style;st.setProperty('--primary',col);st.setProperty('--primary-dark',shade(col,-.28));st.setProperty('--primary-soft',`rgba(${rgb.r},${rgb.g},${rgb.b},${dark?.22:.12})`);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',col);}
+function dirLabel(d){return d==='out'?'Parti':'Arrivé';}
+function dirIcon(d){return d==='out'?'📤':'📥';}
+function prioLabel(p){return PRIORITY[p]||'Normal';}
+function nextNumber(dir){const pre=(dir==='out'?(S.org.prefixOut||'DP'):(S.org.prefixIn||'AR')).toUpperCase();const seq=dir==='out'?(S.meta.outSeq||1):(S.meta.inSeq||1);return pre+'-'+pad4(seq);}
+function findItem(id){return S.items.find(x=>x.id===id);}
+
+function render(){
+  applyTheme();
+  const initial=(S.org.name||'M').trim().charAt(0).toUpperCase()||'M';
+  const bl=document.getElementById('brandLogo');bl.innerHTML=S.org.logo?`<img src="${S.org.logo}" alt="logo">`:esc(initial);
+  document.getElementById('brandName').textContent=S.org.name||'Mon Courrier';
+  document.getElementById('brandSlogan').textContent=S.org.slogan||S.org.type||'Registre du courrier';
+  const views={home:renderHome,register:renderRegister,new:renderNew,reports:renderReports,settings:renderSettings};
+  document.getElementById('view').innerHTML=(views[ui.view]||renderHome)();
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='nav-'+ui.view));
+}
+function go(v){if(v==='new')ui.editing=null;ui.view=v;try{history.pushState({view:v},'','#'+v);}catch(e){}render();window.scrollTo({top:0,behavior:'instant'});}
+function newMail(dir){ui.editing=null;ui.newDir=dir;ui.view='new';try{history.pushState({view:'new'},'','#new');}catch(e){}render();window.scrollTo({top:0,behavior:'instant'});}
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+function modalHead(title){return `<div class="modal-head"><h3>${esc(title)}</h3><button class="xbtn" onclick="closeModal()">✕</button></div>`;}
+
+function statusPill(st){const cls=st==='done'?'good':st==='todo'?'warn':st==='archived'?'':'primary';return `<span class="pill ${cls==='primary'?'':cls} ${st==='archived'?'':''}" style="${st==='progress'?'background:var(--primary-soft);color:var(--primary)':''}">${esc(STATUS[st]||'À traiter')}</span>`;}
+function prioPill(p){if(p==='urgent')return '<span class="pill danger">Urgent</span>';if(p==='confidential')return '<span class="pill" style="background:#efe8fb;color:#6b3fa0">Confidentiel</span>';return '';}
+
+function mailText(m){
+  const L=[];L.push((S.org.name||'MON COURRIER').toUpperCase());
+  if(S.org.address)L.push(S.org.address);if(S.org.phone)L.push('Tél : '+S.org.phone);
+  L.push('--------------------------------');L.push('FICHE DE COURRIER '+dirLabel(m.dir).toUpperCase());L.push('N° : '+m.no);
+  L.push('Date : '+fmtDate(m.date));L.push('Objet : '+m.subject);L.push((m.dir==='in'?'Expéditeur':'Destinataire')+' : '+m.correspondent);
+  if(m.org)L.push('Organisme : '+m.org);if(m.ref)L.push('Référence : '+m.ref);if(m.category)L.push('Catégorie : '+m.category);if(m.service)L.push('Service / agent : '+m.service);
+  L.push('Priorité : '+prioLabel(m.priority));L.push('Statut : '+(STATUS[m.status]||'À traiter'));L.push('Pièces : '+num(m.pieces||1));
+  if(m.notes)L.push('Notes : '+m.notes);if(S.org.note)L.push('--------------------------------',''+S.org.note);return L.join('\n');
+}
+function mailSheetHtml(m){
+  const o=S.org;const rows=[
+    ['Numéro',m.no],['Date',fmtDate(m.date)],['Type',dirLabel(m.dir)],['Objet',m.subject],
+    [m.dir==='in'?'Expéditeur':'Destinataire',m.correspondent],['Organisme',m.org||'—'],['Référence',m.ref||'—'],['Catégorie',m.category||'—'],['Service / agent',m.service||'—'],['Priorité',prioLabel(m.priority)],['Statut',STATUS[m.status]||'À traiter'],['Nombre de pièces',String(num(m.pieces||1))]
+  ];
+  return `<div class="receipt-print mail-sheet"><div class="r-center">${o.logo?`<img class="r-logo" src="${o.logo}" alt="">`:''}<h3>${esc(o.name||'Mon Courrier')}</h3>${o.type?`<div class="r-muted">${esc(o.type)}</div>`:''}${o.address?`<div class="r-muted">${esc(o.address)}</div>`:''}${o.phone?`<div class="r-muted">Tél : ${esc(o.phone)}</div>`:''}</div><hr><div class="sheet-title">FICHE DE COURRIER ${dirLabel(m.dir).toUpperCase()}</div>${rows.map(r=>`<div class="r-row"><span>${esc(r[0])}</span><b style="text-align:right;max-width:65%">${esc(r[1])}</b></div>`).join('')}${m.notes?`<div class="r-block"><b>Notes / observations</b><span>${esc(m.notes)}</span></div>`:''}<hr><div class="r-note">${esc(o.note||'')}</div></div>`;
+}
+function showMail(id){const m=findItem(id);if(!m)return;const sel=Object.keys(STATUS).map(k=>`<option value="${k}" ${m.status===k?'selected':''}>${STATUS[k]}</option>`).join('');openModal(modalHead('Fiche '+m.no)+mailSheetHtml(m)+`<div class="field"><label>Changer le statut</label><select onchange="setMailStatus('${m.id}',this.value)">${sel}</select></div><div class="modal-actions"><button class="btn secondary" onclick="shareMail('${m.id}')">📤 Partager</button><button class="btn secondary" onclick="printMail()">🖨️ Imprimer</button><button class="btn secondary" onclick="startEdit('${m.id}')">✏️ Modifier</button><button class="btn full" onclick="closeModal()">Fermer</button></div>`);}
+function setMailStatus(id,val){const m=findItem(id);if(!m)return;m.status=val;m.updatedAt=Date.now();save();render();showMail(id);toast('Statut mis à jour');}
+function startEdit(id){const m=findItem(id);if(!m)return;closeModal();ui.editing=id;ui.newDir=m.dir;ui.view='new';try{history.pushState({view:'new'},'','#new');}catch(e){}render();window.scrollTo({top:0,behavior:'instant'});}
+
+function shareText(t){try{if(window.Android&&Android.partager){Android.partager(t);return;}}catch(e){}if(navigator.share){navigator.share({text:t}).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(t);toast('Texte copié');}else{toast('Partage indisponible');}}
+function printMail(){try{if(window.Android&&Android.imprimer)Android.imprimer();else window.print();}catch(e){toast('Impression indisponible');}}
+function shareMail(id){const m=findItem(id);if(m)shareText(mailText(m));}
+
+function renderHome(){
+  const now=Date.now(),tk=dayKey(now);
+  const today=S.items.filter(m=>dayKey(m.date)===tk);
+  const inToday=today.filter(m=>m.dir==='in'),outToday=today.filter(m=>m.dir==='out');
+  const todo=S.items.filter(m=>m.status==='todo');
+  const urgent=S.items.filter(m=>(m.priority==='urgent'||m.priority==='confidential')&&m.status!=='done'&&m.status!=='archived');
+  const done=S.items.filter(m=>m.status==='done').length;
+  const dateStr=new Date(now).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const hello=(new Date(now).getHours()>=18?'Bonsoir':'Bonjour')+(S.org.owner?' '+S.org.owner.split(' ')[0]:'');
+  let h=`<section class="hero"><div><p class="eyebrow">${esc(hello)} · ${esc(dateStr)}</p><h2>${esc(S.org.name)}</h2><p class="slogan">${esc(S.org.slogan||S.org.type||'')}</p></div><div class="hero-total"><span>Courriers au registre</span><strong>${S.items.length}</strong></div></section>`;
+  h+=`<div class="section-title"><h3>Aujourd'hui</h3><button class="linkbtn" onclick="go('register')">Registre complet →</button></div>`;
+  h+=`<div class="cards four"><div class="stat primary"><span class="st">Arrivés</span><strong>${inToday.length}</strong><small>courriers reçus</small></div><div class="stat warn"><span class="st">Partis</span><strong>${outToday.length}</strong><small>courriers envoyés</small></div><div class="stat"><span class="st">À traiter</span><strong>${todo.length}</strong><small>dossiers ouverts</small></div><div class="stat ${urgent.length?'danger':''}"><span class="st">Urgents</span><strong>${urgent.length}</strong><small>à voir en priorité</small></div></div>`;
+  if(todo.length||urgent.length)h+=`<div class="section-title"><h3>À surveiller</h3></div>`;
+  if(todo.length)h+=`<div class="alert"><div><b>${todo.length} courrier${todo.length>1?'s':''} à traiter</b><span>${esc(todo.slice(0,2).map(x=>x.subject).join(' · '))}${todo.length>2?'…':''}</span></div><button class="btn small secondary" onclick="go('register')">Voir</button></div>`;
+  if(urgent.length)h+=`<div class="alert danger"><div><b>${urgent.length} courrier${urgent.length>1?'s':''} urgent${urgent.length>1?'s':''} ou confidentiel${urgent.length>1?'s':''}</b><span>À consulter en priorité</span></div><button class="btn small secondary" onclick="go('register')">Voir</button></div>`;
+  h+=`<div class="section-title"><h3>Actions rapides</h3></div><div class="actions"><button class="btn" onclick="newMail('in')">📥 Courrier arrivé</button><button class="btn alt" onclick="newMail('out')">📤 Courrier parti</button><button class="btn secondary" onclick="go('register')">📚 Voir le registre</button><button class="btn secondary" onclick="go('reports')">📊 Rapport du jour</button></div>`;
+  const recent=S.items.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  if(recent.length){h+=`<div class="section-title"><h3>Derniers courriers</h3></div><div class="card">`+recent.map(m=>`<div class="list-item" onclick="showMail('${m.id}')" style="cursor:pointer"><div class="avatar">${dirIcon(m.dir)}</div><div class="li-body"><b>${esc(m.no)} · ${esc(m.subject)}</b><span>${esc(m.correspondent)} · ${fmtDate(m.date)} · ${STATUS[m.status]||'À traiter'}</span></div><div class="li-right">${prioPill(m.priority)}</div></div>`).join('')+`</div>`;}
+  return h;
+}
+
+function registerListHtml(){
+  const q=(ui.q||'').trim().toLowerCase();
+  const list=S.items.filter(m=>(ui.dir==='all'||m.dir===ui.dir)&&(ui.status==='all'||m.status===ui.status)&&(!q||[m.no,m.subject,m.correspondent,m.org,m.ref,m.category,m.service,m.notes].some(v=>String(v||'').toLowerCase().includes(q)))).sort((a,b)=>b.date-a.date||b.createdAt-a.createdAt);
+  if(!S.items.length)return `<div class="card"><div class="empty"><span class="big">📚</span>Votre registre est vide.<br>Enregistrez un premier courrier arrivé ou parti.</div><button class="btn block" onclick="newMail('in')">＋ Enregistrer un courrier</button></div>`;
+  if(!list.length)return `<div class="card"><div class="empty"><span class="big">🔎</span>Aucun courrier trouvé avec ces filtres.</div></div>`;
+  return list.map(m=>`<div class="mail-card ${m.dir==='out'?'out':''}"><div class="mail-head"><div class="mail-no"><span class="dir-badge">${dirIcon(m.dir)} ${dirLabel(m.dir)}</span><span>${esc(m.no)}</span></div><div style="display:flex;gap:5px;flex-wrap:wrap">${prioPill(m.priority)}${statusPill(m.status)}</div></div><h4>${esc(m.subject)}</h4><div class="mail-meta">${m.dir==='in'?'De':'À'} : <b>${esc(m.correspondent)}</b>${m.org?' · '+esc(m.org):''}</div><div class="mail-meta">${fmtDate(m.date)}${m.category?' · '+esc(m.category):''}${m.service?' · '+esc(m.service):''}</div><div class="mail-actions"><button class="btn small secondary" onclick="showMail('${m.id}')">Voir la fiche</button><button class="btn small secondary" onclick="startEdit('${m.id}')">✏️ Modifier</button></div></div>`).join('');
+}
+function renderRegister(){
+  const dirs=[['all','Tous'],['in','Arrivés'],['out','Partis']];const sts=[['all','Tous statuts'],['todo','À traiter'],['progress','En cours'],['done','Traité'],['archived','Archivé']];
+  let h=`<div class="section-title"><h3>Registre du courrier</h3><button class="btn small" onclick="newMail('in')">＋ Nouveau</button></div>`;
+  h+=`<div class="searchbar"><span>🔎</span><input id="regSearch" placeholder="Numéro, objet, correspondant, référence…" value="${esc(ui.q)}" oninput="ui.q=this.value;document.getElementById('registerList').innerHTML=registerListHtml()"></div>`;
+  h+=`<div class="scrollx">`+dirs.map(x=>`<button class="chip ${ui.dir===x[0]?'active':''}" onclick="setDirFilter('${x[0]}')">${x[1]}</button>`).join('')+`</div>`;
+  h+=`<div class="scrollx" style="margin-top:5px">`+sts.map(x=>`<button class="chip ${ui.status===x[0]?'active':''}" onclick="setStatusFilter('${x[0]}')">${x[1]}</button>`).join('')+`</div>`;
+  h+=`<div id="registerList">${registerListHtml()}</div>`;return h;
+}
+function setDirFilter(d){ui.dir=d;render();}
+function setStatusFilter(s){ui.status=s;render();}
+
+function optionsHtml(arr,selected){return arr.map(v=>`<option value="${esc(v)}" ${String(selected||'')===String(v)?'selected':''}>${esc(v)}</option>`).join('');}
+function renderNew(){
+  const m=ui.editing?findItem(ui.editing):null;
+  const dir=m?m.dir:ui.newDir;
+  const dateVal=m?dateInput(m.date):dayKey(Date.now());
+  const cats=[...S.categories];if(m&&m.category&&!cats.includes(m.category))cats.push(m.category);
+  const servs=[...S.services];if(m&&m.service&&!servs.includes(m.service))servs.push(m.service);
+  let h=`<div class="section-title"><h3>${m?'Modifier le courrier':'Nouveau courrier'}</h3><span class="pill">${m?esc(m.no):'Enregistrement'}</span></div>`;
+  h+=`<div class="dir-toggle"><button class="${dir==='in'?'active':''}" ${m?'':`onclick="setNewDir('in')"`}>📥 Courrier arrivé</button><button class="${dir==='out'?'active':''}" ${m?'':`onclick="setNewDir('out')"`}>📤 Courrier parti</button></div>`;
+  h+=`<div class="card"><div class="field"><label>${dir==='in'?'Expéditeur *':'Destinataire *'}</label><input id="fCorr" value="${m?esc(m.correspondent):''}" placeholder="${dir==='in'?'Nom de la personne ou de l’organisme':'Nom du destinataire'}"></div>`;
+  h+=`<div class="field"><label>Organisme / service</label><input id="fOrg" value="${m?esc(m.org||''):''}" placeholder="Ex. Ministère, mairie, ONG, client…"></div>`;
+  h+=`<div class="field"><label>Objet *</label><input id="fSubject" value="${m?esc(m.subject):''}" placeholder="Ex. Demande de partenariat"></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Référence</label><input id="fRef" value="${m?esc(m.ref||''):''}" placeholder="Ex. REF-2026-014"></div><div class="field"><label>Date du courrier</label><input id="fDate" type="date" value="${dateVal}"></div></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Catégorie</label><select id="fCat">${optionsHtml(cats,m?m.category:S.categories[0])}</select></div><div class="field"><label>Nombre de pièces</label><input id="fPieces" type="number" inputmode="numeric" min="1" value="${m?esc(m.pieces||1):'1'}"></div></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Service / agent chargé</label><select id="fService">${optionsHtml(servs,m?m.service:S.services[0])}</select></div><div class="field"><label>Priorité</label><select id="fPriority">${Object.keys(PRIORITY).map(k=>`<option value="${k}" ${((m&&m.priority===k)||(!m&&k==='normal'))?'selected':''}>${PRIORITY[k]}</option>`).join('')}</select></div></div>`;
+  h+=`<div class="field"><label>Statut</label><select id="fStatus">${Object.keys(STATUS).map(k=>`<option value="${k}" ${((m&&m.status===k)||(!m&&k==='todo'))?'selected':''}>${STATUS[k]}</option>`).join('')}</select></div>`;
+  h+=`<div class="field"><label>Notes / observations</label><textarea id="fNotes" placeholder="Détails, suites à donner, personne à contacter…">${m?esc(m.notes||''):''}</textarea></div>`;
+  h+=`<button class="btn block" style="margin-top:14px" onclick="saveMail('${m?m.id:''}')">💾 ${m?'Enregistrer les modifications':'Enregistrer le courrier'}</button>`;
+  if(m)h+=`<button class="btn danger block" style="margin-top:8px" onclick="deleteMail('${m.id}')">🗑 Supprimer ce courrier</button>`;
+  h+=`</div><p class="hint" style="text-align:center;margin-top:10px">Numéro suivant : ${m?esc(m.no):esc(nextNumber(dir))}</p>`;return h;
+}
+function setNewDir(d){if(ui.editing)return;ui.newDir=d;render();}
+function saveMail(id){
+  const corr=(document.getElementById('fCorr').value||'').trim();const subject=(document.getElementById('fSubject').value||'').trim();
+  if(!corr){toast('Indiquez le nom '+(ui.newDir==='out'?'du destinataire':'de l’expéditeur'));return;}
+  if(!subject){toast('Indiquez l’objet du courrier');return;}
+  const dv=document.getElementById('fDate').value||dayKey(Date.now());let ts=new Date(dv+'T12:00:00').getTime();if(!isFinite(ts))ts=Date.now();
+  const obj={subject:subject,correspondent:corr,org:(document.getElementById('fOrg').value||'').trim(),ref:(document.getElementById('fRef').value||'').trim(),date:ts,category:document.getElementById('fCat').value||'',pieces:Math.max(1,num(document.getElementById('fPieces').value)||1),service:document.getElementById('fService').value||'',priority:document.getElementById('fPriority').value||'normal',status:document.getElementById('fStatus').value||'todo',notes:(document.getElementById('fNotes').value||'').trim(),updatedAt:Date.now()};
+  let mail;
+  if(id){mail=findItem(id);if(!mail)return;Object.assign(mail,obj);}
+  else{const dir=ui.newDir;mail={id:uid(),dir:dir,no:nextNumber(dir),createdAt:Date.now(),...obj};S.items.push(mail);if(dir==='in')S.meta.inSeq=(S.meta.inSeq||1)+1;else S.meta.outSeq=(S.meta.outSeq||1)+1;}
+  save();ui.editing=null;ui.view='register';try{history.pushState({view:'register'},'','#register');}catch(e){}render();showMail(mail.id);toast(id?'Courrier modifié':'Courrier enregistré');
+}
+function deleteMail(id){const m=findItem(id);if(!m)return;if(!confirm('Supprimer définitivement le courrier '+m.no+' ?'))return;S.items=S.items.filter(x=>x.id!==id);S.deletedIds=Array.isArray(S.deletedIds)?S.deletedIds:[];if(!S.deletedIds.includes(id))S.deletedIds.push(id);save();closeModal();ui.view='register';render();toast('Courrier supprimé');}
+
+function periodStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='7')d.setDate(d.getDate()-6);else if(p==='30')d.setDate(d.getDate()-29);else if(p==='all')return 0;return d.getTime();}
+function periodLabel(p){return p==='today'?'Aujourd’hui':p==='7'?'7 jours':p==='30'?'30 jours':'Tout';}
+function renderReports(){
+  const start=periodStart(ui.period);const list=S.items.filter(m=>m.date>=start).sort((a,b)=>b.date-a.date);
+  const total=list.length,inCount=list.filter(m=>m.dir==='in').length,outCount=list.filter(m=>m.dir==='out').length;
+  const todo=list.filter(m=>m.status==='todo').length,progress=list.filter(m=>m.status==='progress').length,done=list.filter(m=>m.status==='done').length,arch=list.filter(m=>m.status==='archived').length;
+  const urgent=list.filter(m=>(m.priority==='urgent'||m.priority==='confidential')&&m.status!=='done'&&m.status!=='archived').length;
+  let h=`<div class="section-title"><h3>Rapports</h3><button class="btn small secondary" onclick="shareReport()">📤 Partager</button></div>`;
+  h+=`<div class="scrollx">`+['today','7','30','all'].map(p=>`<button class="chip ${ui.period===p?'active':''}" onclick="setPeriod('${p}')">${periodLabel(p)}</button>`).join('')+`</div>`;
+  h+=`<div class="cards four" style="margin-top:10px"><div class="stat primary"><span class="st">Total courriers</span><strong>${total}</strong><small>${periodLabel(ui.period)}</small></div><div class="stat"><span class="st">Arrivés</span><strong>${inCount}</strong><small>courriers reçus</small></div><div class="stat warn"><span class="st">Partis</span><strong>${outCount}</strong><small>courriers envoyés</small></div><div class="stat ${urgent?'danger':''}"><span class="st">Urgents</span><strong>${urgent}</strong><small>à traiter en priorité</small></div></div>`;
+  h+=`<div class="cards" style="margin-top:9px"><div class="stat warn"><span class="st">À traiter</span><strong>${todo}</strong><small>dossiers ouverts</small></div><div class="stat"><span class="st">En cours</span><strong>${progress}</strong><small>en traitement</small></div><div class="stat good"><span class="st">Traités</span><strong>${done}</strong><small>terminés</small></div><div class="stat"><span class="st">Archivés</span><strong>${arch}</strong><small>classés</small></div></div>`;
+  let days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const k=dayKey(d.getTime());const v=S.items.filter(m=>dayKey(m.date)===k).length;days.push({v:v,label:d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')});}
+  const max=Math.max(...days.map(d=>d.v),1);
+  h+=`<div class="section-title"><h3>7 derniers jours</h3></div><div class="card"><div class="bars">`+days.map(d=>`<div class="barcol"><div class="barval">${d.v?d.v:''}</div><div class="bar" style="height:${Math.max(4,Math.round(d.v/max*92))}px"></div><div class="barlabel">${esc(d.label)}</div></div>`).join('')+`</div></div>`;
+  const map={};list.forEach(m=>{const k=m.category||'Sans catégorie';map[k]=(map[k]||0)+1;});const top=Object.keys(map).map(k=>({name:k,n:map[k]})).sort((a,b)=>b.n-a.n).slice(0,5);
+  h+=`<div class="section-title"><h3>Catégories les plus fréquentes</h3></div>`;
+  if(!top.length)h+=`<div class="card"><div class="empty">Aucun courrier sur cette période.</div></div>`;else h+=`<div class="card">`+top.map((x,i)=>`<div class="list-item"><div class="avatar">${i+1}</div><div class="li-body"><b>${esc(x.name)}</b><span>${x.n} courrier${x.n>1?'s':''}</span></div></div>`).join('')+`</div>`;
+  h+=`<div class="actions"><button class="btn secondary" onclick="exportCsv()">📄 Exporter le registre (CSV)</button><button class="btn secondary" onclick="shareReport()">📤 Partager le rapport</button></div>`;
+  h+=`<div class="section-title"><h3>Détail des courriers</h3></div>`;
+  if(!list.length)h+=`<div class="card"><div class="empty"><span class="big">📊</span>Aucun courrier enregistré sur cette période.</div></div>`;
+  else h+=`<div class="card">`+list.slice(0,50).map(m=>`<div class="list-item" onclick="showMail('${m.id}')" style="cursor:pointer"><div class="avatar">${dirIcon(m.dir)}</div><div class="li-body"><b>${esc(m.no)} · ${esc(m.subject)}</b><span>${esc(m.correspondent)} · ${fmtDate(m.date)} · ${STATUS[m.status]||'À traiter'}</span></div></div>`).join('')+`</div>`;
+  if(list.length>50)h+=`<p class="hint">Seuls les 50 derniers courriers sont affichés.</p>`;return h;
+}
+function setPeriod(p){ui.period=p;render();}
+function csvSafe(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+function exportCsv(){const start=periodStart(ui.period);const list=S.items.filter(m=>m.date>=start).sort((a,b)=>a.date-b.date);let lines=['Numero;Type;Date;Correspondant;Organisme;Objet;Reference;Categorie;Service;Priorite;Statut;Pieces;Notes'];list.forEach(m=>lines.push([m.no,dirLabel(m.dir),fmtDate(m.date),m.correspondent,m.org||'',m.subject,m.ref||'',m.category||'',m.service||'',prioLabel(m.priority),STATUS[m.status]||'À traiter',num(m.pieces||1),m.notes||''].map(csvSafe).join(';')));downloadText('registre_courrier_'+dayKey(Date.now())+'.csv','text/csv','\uFEFF'+lines.join('\r\n'));}
+function shareReport(){const start=periodStart(ui.period),list=S.items.filter(m=>m.date>=start);const inC=list.filter(m=>m.dir==='in').length,outC=list.filter(m=>m.dir==='out').length,todo=list.filter(m=>m.status==='todo').length,done=list.filter(m=>m.status==='done').length;shareText((S.org.name||'MON COURRIER')+' — Rapport '+periodLabel(ui.period)+'\n'+fmtDate(Date.now())+'\nTotal : '+list.length+' courrier(s)\nArrivés : '+inC+'\nPartis : '+outC+'\nÀ traiter : '+todo+'\nTraités : '+done);}
+function downloadText(filename,mime,text){if(window.Android&&typeof Android.enregistrerTexte==='function'){const res=Android.enregistrerTexte(filename,mime,text);if(res&&String(res).indexOf('OK')===0){toast('Enregistré dans Téléchargements : '+filename);}else{toast('Export impossible : '+res);}return;}try{const blob=new Blob([text],{type:mime+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('Fichier '+filename+' téléchargé');}catch(e){toast('Téléchargement indisponible');}}
+
+function renderSettings(){
+  const o=S.org;const initial=(o.name||'M').trim().charAt(0).toUpperCase();
+  let h=`<div class="section-title"><h3>Réglages</h3><span class="pill">Personnalisation</span></div>`;
+  h+=`<div class="card"><div class="settings-block"><h3>🏢 Identité du service</h3><p class="hint">Ces informations s’affichent sur l’accueil et sur les fiches.</p>`;
+  h+=`<div class="field"><label>Nom de l’organisation / du service</label><input id="setName" value="${esc(o.name)}" placeholder="Ex. Secrétariat de la mairie"></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Type d’activité</label><input id="setType" value="${esc(o.type||'')}" placeholder="Administration, école, ONG…"></div><div class="field"><label>Responsable / agent</label><input id="setOwner" value="${esc(o.owner||'')}" placeholder="Prénom ou nom"></div></div>`;
+  h+=`<div class="grid2" style="margin-top:10px"><div class="field"><label>Téléphone</label><input id="setPhone" inputmode="tel" value="${esc(o.phone||'')}" placeholder="Ex. 620 00 00 00"></div><div class="field"><label>Adresse</label><input id="setAddress" value="${esc(o.address||'')}" placeholder="Quartier, ville"></div></div>`;
+  h+=`<div class="field"><label>Slogan</label><input id="setSlogan" value="${esc(o.slogan||'')}" placeholder="Votre courrier, bien suivi"></div>`;
+  h+=`<div class="field"><label>Message en bas des fiches</label><textarea id="setNote" placeholder="Fiche éditée par Mon Courrier">${esc(o.note||'')}</textarea></div>`;
+  h+=`<div style="display:flex;gap:12px;align-items:center;margin-top:13px"><div class="logo-preview" id="logoPreview">${o.logo?`<img src="${o.logo}" alt="logo">`:esc(initial)}</div><div style="flex:1"><label class="btn small secondary" for="logoInput" style="display:inline-flex">🖼️ Choisir un logo</label><input id="logoInput" type="file" accept="image/*" style="display:none" onchange="handleLogo(this)"><button class="btn small ghost" style="margin-left:6px" onclick="removeLogo()">Retirer</button><div class="hint">PNG ou JPG. L’image est réduite automatiquement pour rester légère.</div></div></div>`;
+  h+=`</div><div class="settings-block"><h3>🎨 Apparence</h3><p class="hint">Choisissez la couleur principale et le thème.</p><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><input type="color" id="setColor" value="${esc(o.color||'#12508c')}" oninput="setColor(this.value)" style="width:54px;height:44px;border:0;background:transparent;padding:0"><span id="colorHex" class="muted">${esc(o.color||'#12508c')}</span><div id="colorPreview" style="flex:1;height:38px;border-radius:13px;background:${esc(o.color||'#12508c')}"></div></div><div class="swatches">${['#12508c','#0b6b4f','#7b2d8e','#b23a48','#0f766e','#c06a12','#2f4b3a','#1f2937'].map(c=>`<button class="swatch" title="${c}" style="background:${c}" onclick="setColor('${c}')"></button>`).join('')}</div><div class="field"><label>Thème</label><select id="setTheme"><option value="light" ${o.theme!=='dark'?'selected':''}>Clair</option><option value="dark" ${o.theme==='dark'?'selected':''}>Sombre</option></select></div></div>`;
+  h+=`<div class="settings-block"><h3>🔢 Numérotation</h3><p class="hint">Préfixes utilisés pour les numéros automatiques. Prochains numéros : ${esc(nextNumber('in'))} et ${esc(nextNumber('out'))}.</p><div class="grid2" style="margin-top:10px"><div class="field"><label>Préfixe arrivés</label><input id="setPrefixIn" value="${esc(o.prefixIn||'AR')}" maxlength="6"></div><div class="field"><label>Préfixe partis</label><input id="setPrefixOut" value="${esc(o.prefixOut||'DP')}" maxlength="6"></div></div></div>`;
+  h+=`<div class="settings-block"><h3>🏷️ Catégories personnalisées</h3><p class="hint">Ajoutez ou retirez les catégories proposées pour classer les courriers.</p><div id="catList" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">${S.categories.map((c,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px">${esc(c)} <button onclick="removeCategory(${i})" style="border:0;background:transparent;color:inherit;font-size:15px;line-height:1;padding:0" aria-label="Retirer">×</button></span>`).join('')}</div><div class="searchbar" style="margin-top:9px"><input id="newCat" placeholder="Nouvelle catégorie (ex. Réclamation)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCategory();}"><button class="btn small" onclick="addCategory()">Ajouter</button></div></div>`;
+  h+=`<div class="settings-block"><h3>👥 Services / agents</h3><p class="hint">Ajoutez les services ou agents à qui un courrier peut être confié.</p><div id="servList" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">${S.services.map((s,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px">${esc(s)} <button onclick="removeService(${i})" style="border:0;background:transparent;color:inherit;font-size:15px;line-height:1;padding:0" aria-label="Retirer">×</button></span>`).join('')}</div><div class="searchbar" style="margin-top:9px"><input id="newService" placeholder="Nouveau service (ex. Juridique)" onkeydown="if(event.key==='Enter'){event.preventDefault();addService();}"><button class="btn small" onclick="addService()">Ajouter</button></div></div>`;
+  h+=`<button class="btn block" style="margin-top:16px" onclick="saveSettings()">💾 Enregistrer les réglages</button></div>`;
+  h+=cloudSettingsCard();
+  h+=`<div class="card" style="margin-top:12px"><div class="settings-block"><h3>💾 Sauvegarde des données</h3><p class="hint">Vos données restent sur cet appareil. Sauvegardez-les régulièrement dans un fichier.</p><div class="actions"><button class="btn secondary" onclick="backupData()">📤 Sauvegarder mes données</button><label class="btn secondary" for="restoreInput">📂 Restaurer</label><input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)"></div></div><div class="settings-block"><div class="danger-zone"><b>Zone sensible</b><div class="hint">Efface courriers, catégories, services et réglages sur cet appareil. Action irréversible.</div><button class="btn danger small" style="margin-top:10px" onclick="resetData()">🗑 Effacer toutes les données</button></div></div></div>`;
+  h+=`<p class="hint" style="text-align:center;margin:14px 0 0">Mon Courrier 1.4 · Hors ligne + Firebase, Supabase ou serveur PC<br><b>Idrissdev 2027 · Editbyidriss2027</b></p>`;return h;
+}
+function setColor(hex){const i=document.getElementById('setColor');if(i)i.value=hex;const p=document.getElementById('colorPreview');if(p)p.style.background=hex;const h=document.getElementById('colorHex');if(h)h.textContent=hex;S.org.color=hex;applyTheme();}
+function captureSettingsForm(){const o=S.org,g=id=>document.getElementById(id);if(g('setName'))o.name=(g('setName').value||'').trim()||'Mon Courrier';if(g('setType'))o.type=(g('setType').value||'').trim();if(g('setOwner'))o.owner=(g('setOwner').value||'').trim();if(g('setPhone'))o.phone=(g('setPhone').value||'').trim();if(g('setAddress'))o.address=(g('setAddress').value||'').trim();if(g('setSlogan'))o.slogan=(g('setSlogan').value||'').trim();if(g('setNote'))o.note=(g('setNote').value||'').trim();if(g('setPrefixIn'))o.prefixIn=((g('setPrefixIn').value||'').trim()||'AR').toUpperCase();if(g('setPrefixOut'))o.prefixOut=((g('setPrefixOut').value||'').trim()||'DP').toUpperCase();if(g('setTheme'))o.theme=g('setTheme').value;if(g('setColor'))o.color=g('setColor').value||o.color;}
+function saveSettings(){captureSettingsForm();save();render();toast('Réglages enregistrés');}
+function addCategory(){captureSettingsForm();const el=document.getElementById('newCat');if(!el)return;const v=el.value.trim();if(!v){toast('Écrivez le nom de la catégorie');return;}if(S.categories.some(c=>c.toLowerCase()===v.toLowerCase())){toast('Cette catégorie existe déjà');return;}S.categories.push(v);save();render();}
+function removeCategory(i){captureSettingsForm();const c=S.categories[i];if(!c)return;if(S.categories.length<=1){toast('Gardez au moins une catégorie');return;}const n=S.items.filter(m=>(m.category||'')===c).length;if(n&&!confirm('Cette catégorie contient '+n+' courrier(s). Ils seront placés dans « Autre » ou la première catégorie. Continuer ?'))return;S.categories.splice(i,1);const fb=S.categories.includes('Autre')?'Autre':S.categories[0];S.items.forEach(m=>{if((m.category||'')===c)m.category=fb;});save();render();toast('Catégorie supprimée');}
+function addService(){captureSettingsForm();const el=document.getElementById('newService');if(!el)return;const v=el.value.trim();if(!v){toast('Écrivez le nom du service');return;}if(S.services.some(s=>s.toLowerCase()===v.toLowerCase())){toast('Ce service existe déjà');return;}S.services.push(v);save();render();}
+function removeService(i){captureSettingsForm();const s=S.services[i];if(!s)return;if(S.services.length<=1){toast('Gardez au moins un service');return;}const n=S.items.filter(m=>(m.service||'')===s).length;if(n&&!confirm('Ce service est utilisé par '+n+' courrier(s). Ils seront laissés sans service. Continuer ?'))return;S.services.splice(i,1);S.items.forEach(m=>{if((m.service||'')===s)m.service='';});save();render();toast('Service supprimé');}
+function handleLogo(input){const f=input.files&&input.files[0];if(!f)return;const reader=new FileReader();reader.onload=function(e){const img=new Image();img.onload=function(){const max=256;const scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);try{S.org.logo=c.toDataURL('image/jpeg',0.82);save();updateLogoPreview();const bl=document.getElementById('brandLogo');if(bl)bl.innerHTML=`<img src="${S.org.logo}" alt="logo">`;toast('Logo enregistré');}catch(err){toast('Image trop lourde');}};img.onerror=function(){toast('Image illisible');};img.src=e.target.result;};reader.readAsDataURL(f);input.value='';}
+function updateLogoPreview(){const el=document.getElementById('logoPreview');if(el){const initial=(S.org.name||'M').trim().charAt(0).toUpperCase();el.innerHTML=S.org.logo?`<img src="${S.org.logo}" alt="logo">`:esc(initial);}}
+function removeLogo(){S.org.logo='';save();updateLogoPreview();const bl=document.getElementById('brandLogo');if(bl)bl.innerHTML=esc((S.org.name||'M').trim().charAt(0).toUpperCase());toast('Logo retiré');}
+function backupData(){downloadText('sauvegarde_mon_courrier_'+dayKey(Date.now())+'.json','application/json',JSON.stringify({app:'Mon Courrier',version:1,exportedAt:new Date().toISOString(),data:S},null,2));}
+function restoreData(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=function(){try{const o=JSON.parse(r.result);const d=o.data||o;if(!d||!d.org||!Array.isArray(d.items))throw new Error('format');if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?'))return;const def=defaultState();S={...def,...d,org:{...def.org,...d.org},meta:{...def.meta,...d.meta},categories:Array.isArray(d.categories)&&d.categories.length?d.categories:def.categories,services:Array.isArray(d.services)&&d.services.length?d.services:def.services,items:Array.isArray(d.items)?d.items:[]};save();ui.view='home';render();toast('Sauvegarde restaurée');}catch(e){toast('Fichier de sauvegarde invalide');}input.value='';};r.readAsText(f);}
+function resetData(){if(!confirm('Effacer tous les courriers, catégories, services et réglages ?'))return;if(!confirm("Action irréversible. Confirmer l'effacement ?"))return;localStorage.removeItem(KEY);localStorage.removeItem(CKEY);C=blankCloud();S=defaultState();ui.view='home';render();toast('Application réinitialisée sur cet appareil');}
+
+function init(){try{const h=(location.hash||'').replace('#','');const ok=['home','register','new','reports','settings'];if(ok.includes(h))ui.view=h;history.replaceState({view:ui.view},'','#'+ui.view);}catch(e){}render();window.addEventListener('popstate',function(e){let v=(e.state&&e.state.view)||(location.hash||'').replace('#','')||'home';if(['home','register','new','reports','settings'].includes(v)){ui.view=v;render();}});window.addEventListener('online',function(){if(C.code)syncCloud(false);});window.addEventListener('offline',function(){if(ui.view==='settings')render();});setInterval(function(){if(C.code&&mcIsOnline()&&!document.hidden)syncCloud(false);},30000);if(C.code&&mcIsOnline())setTimeout(function(){syncCloud(false);},1200);}
+init();
+</script>
+</body>
+</html>
